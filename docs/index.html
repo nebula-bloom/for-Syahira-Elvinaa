@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Syahira Elvinaa — White & Pink Lily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fff5f8;
+      --bg-bottom: #ffdce6;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --pink-primary: #d81b60;
+      --pink-soft: #f8bbd0;
+      --pink-accent: #ff80ab;
+      --text-dark: #4a2535;
+      --text-muted: #7a4b5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, #ffeef3 50%, var(--bg-bottom) 100%);
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      position: relative;
+    }
+
+    /* Tombol Kontrol Suara di Pojok Kanan Atas */
+    .sound-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid #f8bbd0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      color: var(--pink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(216, 27, 96, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-toggle:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+    }
+
+    .sound-toggle.is-muted {
+      color: var(--text-muted);
+      border-color: #f4cbd9;
+    }
+
+    /* Overlay Pembuka: Rangkaian Bunga Lily Memenuhi Layar */
+    .intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #fff9fb 0%, #ffe4ed 75%, #ffd6e4 100%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+      overflow: hidden;
+    }
+
+    .intro-stage.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-cluster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-lily {
+      position: absolute;
+      width: var(--size, 150px);
+      height: var(--size, 150px);
+      transform: translate(var(--x, 0px), var(--y, 0px)) scale(0.15) rotate(var(--rot, 0deg));
+      opacity: 0;
+      filter: drop-shadow(0 12px 24px rgba(216, 27, 96, 0.16));
+      animation: fullScreenBloom 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes fullScreenBloom {
+      0% {
+        opacity: 0;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(0.12) rotate(var(--rot, 0deg));
+      }
+      55% {
+        opacity: 1;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(1.08) rotate(calc(var(--rot, 0deg) + 8deg));
+      }
+      100% {
+        opacity: 0.96;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(1) rotate(var(--rot, 0deg));
+      }
+    }
+
+    .intro-caption {
+      position: relative;
+      z-index: 5;
+      max-width: calc(100% - 32px);
+      text-align: center;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid #f8bbd0;
+      box-shadow: 0 12px 30px rgba(216, 27, 96, 0.12);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: captionFade 1.2s ease 0.55s forwards;
+    }
+
+    .intro-caption span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--pink-primary);
+    }
+
+    @keyframes captionFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Kanvas untuk kelopak lily jatuh */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Hiasan sudut bunga lily SVG */
+    .corner-lily {
+      position: fixed;
+      width: 210px;
+      height: 210px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: gentleSway 6s ease-in-out infinite alternate;
+    }
+
+    .corner-top-left {
+      top: -25px;
+      left: -25px;
+      transform: rotate(15deg);
+    }
+
+    .corner-bottom-right {
+      bottom: -25px;
+      right: -25px;
+      transform: rotate(-165deg);
+    }
+
+    @keyframes gentleSway {
+      from { transform: scale(1) rotate(12deg); }
+      to { transform: scale(1.04) rotate(18deg); }
+    }
+
+    /* Kartu Utama */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 2px solid #ffffff;
+      border-radius: 28px;
+      padding: 32px 24px 28px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(28px) scale(0.95);
+      box-shadow:
+        0 20px 50px rgba(216, 27, 96, 0.14),
+        0 4px 12px rgba(216, 27, 96, 0.06);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hero-lily {
+      width: 102px;
+      height: 102px;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 8px 16px rgba(216, 27, 96, 0.18));
+    }
+
+    .hero-lily:hover {
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    .hero-lily.blooming {
+      animation: bloomPulse 0.65s ease;
+    }
+
+    @keyframes bloomPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fce4ec;
+      color: var(--pink-primary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      border: 1px solid #f8bbd0;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 31px;
+      font-weight: 700;
+      color: var(--pink-primary);
+      line-height: 1.18;
+      margin-bottom: 16px;
+    }
+
+    .message-box {
+      position: relative;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 18px 20px;
+      background: linear-gradient(180deg, #fffafd 0%, #fff4f8 100%);
+      border: 1px solid #f8bbd0;
+      border-radius: 22px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    .quote-mark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      line-height: 0.6;
+      color: #f48fb1;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    #message-content {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .poetic-lead {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 19.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-dark);
+      margin-bottom: 11px;
+    }
+
+    .poetic-divider {
+      width: 44px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #ec407a, transparent);
+      margin: 0 auto 11px;
+    }
+
+    .poetic-body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .regular-message {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--text-dark);
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f8bbd0;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--pink-primary);
+    }
+
+    .btn-next {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ec407a 0%, var(--pink-primary) 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(216, 27, 96, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(216, 27, 96, 0.32);
+    }
+
+    .btn-next:active {
+      transform: translateY(0);
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 56px 14px 20px;
+      }
+      .corner-lily {
+        width: 125px;
+        height: 125px;
+      }
+      .card {
+        padding: 24px 18px 22px;
+        border-radius: 24px;
+      }
+      .hero-lily {
+        width: 88px;
+        height: 88px;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      .message-box {
+        padding: 18px 14px 16px;
+        min-height: 145px;
+      }
+      .poetic-lead {
+        font-size: 18px;
+      }
+      .poetic-body {
+        font-size: 13px;
+      }
+      .intro-caption span {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="sound-toggle is-muted" id="sound-toggle" type="button" aria-label="Toggle sound">
+    <span id="sound-icon">🔇</span>
+    <span id="sound-label">Suara Off</span>
+  </button>
+
+  <div class="intro-stage" id="intro-stage">
+    <div class="intro-cluster" id="intro-cluster">
+      <div class="intro-caption">
+        <span>Blooming for Syahira Elvinaa...</span>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="petal-canvas"></canvas>
+
+  <svg class="corner-lily corner-top-left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="lilyGradCorner" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#f48fb1"/>
+        <stop offset="55%" stop-color="#fce4ec"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </radialGradient>
+    </defs>
+    <g transform="translate(100,100)">
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(60)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(120)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(180)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(240)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="8" fill="#ffd54f"/>
+    </g>
+  </svg>
+
+  <svg class="corner-lily corner-bottom-right" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(100,100)">
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(60)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(120)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(180)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(240)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="8" fill="#ffd54f"/>
+    </g>
+  </svg>
+
+  <main class="card" id="main-card">
+    <div class="hero-lily" id="hero-lily" title="Klik bunganya!">
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="petalMain" cx="50%" cy="85%" r="85%">
+            <stop offset="0%" stop-color="#ec407a"/>
+            <stop offset="42%" stop-color="#f8bbd0"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </radialGradient>
+          <radialGradient id="petalBack" cx="50%" cy="85%" r="85%">
+            <stop offset="0%" stop-color="#d81b60"/>
+            <stop offset="50%" stop-color="#f48fb1"/>
+            <stop offset="100%" stop-color="#fff0f5"/>
+          </radialGradient>
+        </defs>
+        <g transform="translate(100,100)">
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(30)"/>
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(150)"/>
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(270)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(90)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(210)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(330)"/>
+          <line x1="0" y1="0" x2="-14" y2="-22" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="-15" cy="-24" rx="3.5" ry="2" transform="rotate(-30 -15 -24)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="15" y2="-20" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="16" cy="-22" rx="3.5" ry="2" transform="rotate(35 16 -22)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="0" y2="-27" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="0" cy="-29" rx="3.5" ry="2" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="-16" y2="14" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="-18" cy="15" rx="3.5" ry="2" transform="rotate(25 -18 15)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="16" y2="14" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="18" cy="15" rx="3.5" ry="2" transform="rotate(-25 18 15)" fill="#ffb300"/>
+          <circle cx="0" cy="0" r="5" fill="#fff59d"/>
+        </g>
+      </svg>
+    </div>
+
+    <span class="badge">Little Note For You</span>
+    <h1>Syahira Elvinaa</h1>
+
+    <div class="message-box">
+      <div class="quote-mark">“</div>
+      <div id="message-content">
+        <p class="poetic-lead">
+          Bahkan warna tidak pernah abadi dalam satu rupa; setetes pigmen lain cukup untuk mengubah keseluruhan biasnya.
+        </p>
+        <div class="poetic-divider"></div>
+        <p class="poetic-body">
+          Begitu pula waktu yang terus berjalan—mengikis yang tajam, mencampur yang tersisa, hingga yang dulu terasa terang kini hadir dengan warna yang berbeda.
+        </p>
+      </div>
+    </div>
+
+    <div class="dots" id="dots-container"></div>
+
+    <button class="btn-next" id="next-btn">Baca Pesan Selanjutnya</button>
+    <p class="hint">Sentuh bunga lily di atas atau layar untuk menabur kelopak</p>
+  </main>
+
+  <script>
+    const soundToggle = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    let audioCtx = null;
+    let isSoundOn = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeNote(freq, duration = 0.8, volume = 0.055) {
+      if (!isSoundOn) return;
+      ensureAudioContext();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function playBloomChord() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChimeNote(n, 1.1, 0.045), idx * 90);
+      });
+    }
+
+    function playPetalPop() {
+      const pentatonic = [587.33, 659.25, 783.99, 880.0, 1046.5];
+      const randomNote = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+      playChimeNote(randomNote, 0.45, 0.035);
+    }
+
+    soundToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isSoundOn = !isSoundOn;
+
+      if (isSoundOn) {
+        ensureAudioContext();
+        soundToggle.classList.remove("is-muted");
+        soundIcon.textContent = "🔊";
+        soundLabel.textContent = "Suara On";
+        playBloomChord();
+      } else {
+        soundToggle.classList.add("is-muted");
+        soundIcon.textContent = "🔇";
+        soundLabel.textContent = "Suara Off";
+      }
+    });
+
+    // Posisi responsif agar tidak terpotong di layar HP
+    const introStage = document.getElementById("intro-stage");
+    const introCluster = document.getElementById("intro-cluster");
+    const mainCard = document.getElementById("main-card");
+
+    const isMobile = window.innerWidth <= 480;
+    const scaleFactor = isMobile ? 0.56 : 1;
+
+    const baseLilyPositions = [
+      { x: 0, y: 0, size: 210, rot: 0, delay: 0.05 },
+      { x: -165, y: -135, size: 170, rot: -18, delay: 0.18 },
+      { x: 165, y: -130, size: 175, rot: 20, delay: 0.24 },
+      { x: -175, y: 135, size: 180, rot: 14, delay: 0.30 },
+      { x: 175, y: 140, size: 170, rot: -15, delay: 0.36 },
+      { x: 0, y: -210, size: 160, rot: 8, delay: 0.42 },
+      { x: 0, y: 215, size: 160, rot: -10, delay: 0.48 },
+      { x: -250, y: 0, size: 155, rot: -25, delay: 0.54 },
+      { x: 250, y: 5, size: 155, rot: 22, delay: 0.60 }
+    ];
+
+    function createLilyMarkup() {
+      return `
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(100,100)">
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(30)"/>
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(150)"/>
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(270)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(90)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(210)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(330)"/>
+            <circle cx="0" cy="0" r="6" fill="#ffd54f"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    baseLilyPositions.forEach((pos) => {
+      const el = document.createElement("div");
+      el.className = "intro-lily";
+      el.style.setProperty("--x", `${Math.round(pos.x * scaleFactor)}px`);
+      el.style.setProperty("--y", `${Math.round(pos.y * scaleFactor)}px`);
+      el.style.setProperty("--size", `${Math.round(pos.size * (isMobile ? 0.72 : 1))}px`);
+      el.style.setProperty("--rot", `${pos.rot}deg`);
+      el.style.setProperty("--delay", `${pos.delay}s`);
+      el.innerHTML = createLilyMarkup();
+      introCluster.appendChild(el);
+    });
+
+    setTimeout(() => {
+      introStage.classList.add("is-done");
+      mainCard.classList.add("is-visible");
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 20);
+    }, 2350);
+
+    const slides = [
+      {
+        lead: "Bahkan warna tidak pernah abadi dalam satu rupa; setetes pigmen lain cukup untuk mengubah keseluruhan biasnya.",
+        body: "Begitu pula waktu yang terus berjalan—mengikis yang tajam, mencampur yang tersisa, hingga yang dulu terasa terang kini hadir dengan warna yang berbeda."
+      },
+      {
+        text: "Namun di antara sekian banyak warna yang berubah seiring waktu, kehadiranmu tetap jadi satu rona lembut yang selalu ingin kujaga."
+      },
+      {
+        text: "Sama seperti bunga lily yang mekar tenang tanpa tergesa, semoga setiap langkahmu selalu menemukan ruang yang hangat dan nyaman."
+      },
+      {
+        text: "Tetap jadi Syahira Elvinaa yang manis dan bersinar dengan caramu sendiri. I really appreciate you."
+      }
+    ];
+
+    let currentIndex = 0;
+    const messageContent = document.getElementById("message-content");
+    const nextBtn = document.getElementById("next-btn");
+    const dotsContainer = document.getElementById("dots-container");
+    const heroLily = document.getElementById("hero-lily");
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        currentIndex = idx;
+        updateSlide();
+        triggerLilyBloom();
+        playBloomChord();
+      });
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll(".dot");
+
+    function updateSlide() {
+      messageContent.classList.add("fade-out");
+      setTimeout(() => {
+        const current = slides[currentIndex];
+        if (current.lead && current.body) {
+          messageContent.innerHTML = `
+            <p class="poetic-lead">${current.lead}</p>
+            <div class="poetic-divider"></div>
+            <p class="poetic-body">${current.body}</p>
+          `;
+        } else {
+          messageContent.innerHTML = `<p class="regular-message">${current.text}</p>`;
+        }
+        messageContent.classList.remove("fade-out");
+      }, 220);
+
+      dots.forEach((d, idx) => {
+        d.classList.toggle("active", idx === currentIndex);
+      });
+
+      nextBtn.textContent =
+        currentIndex === slides.length - 1
+          ? "Ulang Dari Awal"
+          : "Baca Pesan Selanjutnya";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % slides.length;
+      updateSlide();
+      triggerLilyBloom();
+      playBloomChord();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 12);
+    });
+
+    heroLily.addEventListener("click", () => {
+      triggerLilyBloom();
+      playBloomChord();
+      const rect = heroLily.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+    });
+
+    function triggerLilyBloom() {
+      heroLily.classList.remove("blooming");
+      void heroLily.offsetWidth;
+      heroLily.classList.add("blooming");
+    }
+
+    const canvas = document.getElementById("petal-canvas");
+    const ctx = canvas.getContext("2d");
+    let petals = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class Petal {
+      constructor(x, y, burst = false) {
+        this.x = x ?? Math.random() * canvas.width;
+        this.y = y ?? -20 - Math.random() * canvas.height;
+        this.size = 7 + Math.random() * 7;
+        this.speedY = burst ? (Math.random() - 0.5) * 5 : 0.8 + Math.random() * 1.3;
+        this.speedX = burst ? (Math.random() - 0.5) * 5 : (Math.random() - 0.5) * 0.9;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.04;
+        this.burst = burst;
+        this.life = 1;
+        this.color = Math.random() > 0.45 ? "#ffffff" : "#f8bbd0";
+      }
+
+      update() {
+        this.x += this.speedX + Math.sin(this.angle) * 0.35;
+        this.y += this.speedY;
+        this.angle += this.spin;
+
+        if (this.burst) {
+          this.speedY += 0.06;
+          this.life -= 0.015;
+        } else if (this.y > canvas.height + 20) {
+          this.y = -20;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = Math.max(0, this.life * 0.88);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size);
+        ctx.quadraticCurveTo(this.size * 0.75, 0, 0, this.size);
+        ctx.quadraticCurveTo(-this.size * 0.75, 0, 0, -this.size);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 28; i++) {
+      petals.push(new Petal());
+    }
+
+    function spawnBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        petals.push(new Petal(x, y, true));
+      }
+    }
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.tagName !== "BUTTON" && !e.target.classList.contains("dot")) {
+        spawnBurst(e.clientX, e.clientY, 8);
+        playPetalPop();
+      }
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      petals = petals.filter((p) => !p.burst || p.life > 0);
+      petals.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
